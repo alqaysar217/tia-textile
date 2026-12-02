@@ -63,8 +63,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -118,7 +118,7 @@ export default function OrderDetailsDashboard() {
 
   const [costSearch, setCostSearch] = useState('');
   const [costSortBy, setSortByState] = useState<'date' | 'description' | 'amount' | 'recipient'>('date');
-  const [costSortOrder, setCostSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [costSortOrder, setSortOrderVal] = useState<'asc' | 'desc'>('desc');
 
   const settingsRef = useMemo(() => !db ? null : doc(db, 'settings', 'global'), [db]);
   const { data: savedSettings } = useDoc<any>(settingsRef);
@@ -172,7 +172,7 @@ export default function OrderDetailsDashboard() {
   const { data: products } = useCollection<any>(productsQuery);
   const { data: allOrders } = useCollection<any>(allOrdersQuery);
 
-  const [editFormData, setEditFormDate] = useState({
+  const [editFormData, setEditFormData] = useState({
     title: '',
     productId: '',
     targetQty: 0,
@@ -182,7 +182,7 @@ export default function OrderDetailsDashboard() {
 
   const handleOpenEdit = () => {
     if (!order || !canEdit) return;
-    setEditFormDate({
+    setEditFormData({
       title: order.title || '',
       productId: order.productId || '',
       targetQty: order.targetQty || 0,
@@ -356,7 +356,7 @@ export default function OrderDetailsDashboard() {
 
   const product = useMemo(() => products?.find(p => p.id === order?.productId), [products, order]);
 
-  const progress = useMemo(() => {
+  const progressValue = useMemo(() => {
     if (!order || !order.targetQty) return 0;
     return Math.round((finalCompletedQty / order.targetQty) * 100);
   }, [finalCompletedQty, order]);
@@ -459,7 +459,7 @@ export default function OrderDetailsDashboard() {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-4 bg-[#f8fafc] dark:bg-slate-950">
         <Loader2 className="w-10 h-10 animate-spin text-emerald-600" />
-        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">جاري فتح السجل الفني...</p>
+        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isRtl ? 'جاري فتح السجل الفني...' : 'Opening Master Ledger...'}</p>
       </div>
     );
   }
@@ -642,12 +642,20 @@ export default function OrderDetailsDashboard() {
                     
                     <div className="space-y-8">
                       <InfoItem label={isRtl ? 'المنتج المستهدف' : 'TARGET PRODUCT'} value={product?.nameAr} icon={<ShoppingBag className="w-4 h-4 text-slate-400 dark:text-slate-600" />} />
-                      <InfoItem label={isRtl ? 'الكمية المستهدف' : 'TARGET QTY'} value={`${order.targetQty} قطعة`} icon={<Target className="w-4 h-4 text-slate-400 dark:text-slate-600" />} />
-                      <InfoItem label={isRtl ? 'الكمية المنجزة (النهائية)' : 'COMPLETED'} value={`${finalCompletedQty} قطعة`} icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />} color="text-emerald-700 dark:text-emerald-400" />
+                      <InfoItem label={isRtl ? 'الكمية المستهدفة' : 'TARGET QTY'} value={`${order.targetQty} ${isRtl ? 'قطعة' : 'Pcs'}`} icon={<Target className="w-4 h-4 text-slate-400 dark:text-slate-600" />} />
+                      <InfoItem label={isRtl ? 'الكمية المنجزة (النهائية)' : 'COMPLETED'} value={`${finalCompletedQty} ${isRtl ? 'قطعة' : 'Pcs'}`} icon={<CheckCircle2 className="w-4 h-4 text-emerald-500" />} color="text-emerald-700 dark:text-emerald-400" />
                     </div>
 
                     <div className="space-y-8">
-                      <InfoItem label={isRtl ? 'قيد العمل (WIP)' : 'WIP'} value={`${Math.max(0, order.targetQty - finalCompletedQty)} قطعة`} icon={<Package className="w-4 h-4 text-blue-400" />} color="text-blue-600 dark:text-blue-400" />
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-2 opacity-50">
+                          <Package className="w-4 h-4 text-slate-400" />
+                          <span className="text-[9px] font-black uppercase tracking-widest">{isRtl ? 'قيد العمل (WIP)' : 'WIP'}</span>
+                        </div>
+                        <div className="text-sm font-black text-blue-600 dark:text-blue-400">
+                          {Math.max(0, order.targetQty - finalCompletedQty)} {isRtl ? 'قطعة' : 'Pcs'}
+                        </div>
+                      </div>
                       <InfoItem label={isRtl ? 'الأولوية' : 'PRIORITY'} value={order.priority} icon={<ShieldCheck className="w-4 h-4 text-slate-400 dark:text-slate-600" />} />
                       <InfoItem label={isRtl ? 'الحالة' : 'STATUS'} value={order.status} icon={<Tag className="w-4 h-4 text-slate-400 dark:text-slate-600" />} />
                     </div>
@@ -659,12 +667,12 @@ export default function OrderDetailsDashboard() {
                            <div className="p-1.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 rounded"><Activity className="w-4 h-4" /></div>
                            <span className="font-black text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-widest">{isRtl ? 'مستوى التقدم الإجمالي' : 'PROGRESS'}</span>
                         </div>
-                        <span className="text-sm font-black text-emerald-700 dark:text-emerald-400 tabular-nums">{progress}%</span>
+                        <span className="text-sm font-black text-emerald-700 dark:text-emerald-400 tabular-nums">{progressValue}%</span>
                      </div>
                      <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner relative">
                         <div 
                           className={cn("h-full bg-emerald-500 transition-all duration-1000 ease-out absolute", isRtl ? "right-0" : "left-0")} 
-                          style={{ width: `${progress}%` }} 
+                          style={{ width: `${progressValue}%` }} 
                         />
                      </div>
                   </div>
@@ -871,11 +879,11 @@ export default function OrderDetailsDashboard() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align={isRtl ? 'start' : 'end'} className="w-64 rounded-xl shadow-xl border-slate-200 dark:border-slate-800 dark:bg-slate-900">
                         <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">{isRtl ? 'ترتيب' : 'SORTING'}</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => { setSortByState('date'); setCostSortOrder(costSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
+                        <DropdownMenuItem onClick={() => { setSortByState('date'); setSortOrderVal(costSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                            {isRtl ? 'حسب التاريخ' : 'By Date'}
                            {costSortBy === 'date' && (costSortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />)}
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => { setSortByState('amount'); setCostSortOrder(costSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
+                        <DropdownMenuItem onClick={() => { setSortByState('amount'); setSortOrderVal(costSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                            {isRtl ? 'حسب المبلغ' : 'By Amount'}
                            {costSortBy === 'amount' && (costSortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />)}
                         </DropdownMenuItem>
@@ -931,9 +939,9 @@ export default function OrderDetailsDashboard() {
                         const headers = ['Date', 'Reference', 'Type', 'Personnel', 'Impact', 'Currency'];
                         const rows = filteredStageVouchers.map(v => {
                           const worker = workers?.find(w => w.id === v.workerId);
-                          const impact = v.type === 'production_receipt' ? v.qtyAccepted : v.totalAmount;
-                          const unit = v.type === 'production_receipt' ? 'Pcs' : (v.currency || systemCurrency);
-                          return [v.date, v.voucherNumber, v.type, worker?.fullName || '---', impact, unit];
+                          const impactValue = v.type === 'production_receipt' ? v.qtyAccepted : v.totalAmount;
+                          const unitValue = v.type === 'production_receipt' ? 'Pcs' : (v.currency || systemCurrency);
+                          return [v.date, v.voucherNumber, v.type, worker?.fullName || '---', impactValue, unitValue];
                         });
                         const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
                         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -983,7 +991,7 @@ export default function OrderDetailsDashboard() {
                     </TableHeader>
                     <TableBody>
                       {filteredStageVouchers.map((v) => (
-                        <LedgerTransactionRow key={v.id} voucher={v} worker={workers?.find(w => w.id === v.workerId)} systemCurrency={systemCurrency} lang={lang} onView={(v) => setViewingVoucher(v)} />
+                        <LedgerTransactionRow key={v.id} voucher={v} worker={workers?.find(w => w.id === v.workerId)} systemCurrency={systemCurrency} lang={lang} onView={(vouch) => setViewingVoucher(vouch)} />
                       ))}
                     </TableBody>
                   </Table>
@@ -1031,14 +1039,14 @@ export default function OrderDetailsDashboard() {
                         const stageReceipts = vouchers.filter(v => (v.currentStageId === d.id || workers?.find(w => w.id === v.workerId)?.departmentId === d.id) && v.type === 'production_receipt' && v.status !== 'deleted');
                         const done = stageReceipts.reduce((sum, v) => sum + (v.qtyAccepted || 0), 0);
                         const cost = stageReceipts.reduce((sum, v) => sum + (v.wageAmount || 0), 0);
-                        const p = Math.round((done / (order.targetQty || 1)) * 100);
+                        const pVal = Math.round((done / (order.targetQty || 1)) * 100);
                         return (
                           <TableRow key={d.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800">
                              <TableCell className={cn("px-6 py-4 font-black text-slate-900 dark:text-slate-100 text-xs", isRtl ? 'text-right' : 'text-left')}>{d.nameAr}</TableCell>
                              <TableCell className="px-6 py-4 text-center font-bold text-slate-700 dark:text-slate-300 tabular-nums">{done.toLocaleString('en-US')}</TableCell>
                              <TableCell className="px-6 py-4 text-center font-black text-emerald-700 dark:text-emerald-400 tabular-nums">{cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {systemCurrency}</TableCell>
                              <TableCell className="px-6 py-4 text-center">
-                                <div className="flex items-center gap-3 justify-center"><div className="flex-1 h-1.5 w-24 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden relative"><div className={cn("h-full bg-emerald-500 absolute", isRtl ? "right-0" : "left-0")} style={{ width: `${p}%` }} /></div><span className="text-[10px] font-black text-slate-400 dark:text-slate-500 tabular-nums">{p}%</span></div>
+                                <div className="flex items-center gap-3 justify-center"><div className="flex-1 h-1.5 w-24 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden relative"><div className={cn("h-full bg-emerald-500 absolute", isRtl ? "right-0" : "left-0")} style={{ width: `${pVal}%` }} /></div><span className="text-[10px] font-black text-slate-400 dark:text-slate-500 tabular-nums">{pVal}%</span></div>
                              </TableCell>
                           </TableRow>
                         );
@@ -1053,7 +1061,7 @@ export default function OrderDetailsDashboard() {
 
       <Dialog open={!!viewingVoucher} onOpenChange={(open) => !open && setViewingVoucher(null)}>
         <DialogContent className="sm:max-w-[850px] p-0 overflow-hidden border-none bg-white shadow-2xl">
-          <DialogHeader className="sr-only"><DialogTitle>معاينة السند الرسمي</DialogTitle></DialogHeader>
+          <DialogHeader className="sr-only"><DialogTitle>{isRtl ? 'معاينة السند الرسمي' : 'Voucher Preview'}</DialogTitle></DialogHeader>
           <ScrollArea className="max-h-[85vh]">
             <div className="p-12 bg-white text-slate-900 relative z-0 light" id="printable-voucher">
               {viewingVoucher && (
@@ -1076,7 +1084,7 @@ export default function OrderDetailsDashboard() {
                 {isDownloading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />} 
                 {isRtl ? 'تحميل السند كصورة' : 'Download PNG'}
              </Button>
-             <Button variant="ghost" onClick={() => setViewingVoucher(null)} className="h-12 px-8 rounded-xl border border-slate-200 font-black text-slate-500">إغلاق</Button>
+             <Button variant="ghost" onClick={() => setViewingVoucher(null)} className="h-12 px-8 rounded-xl border border-slate-200 font-black text-slate-500">{isRtl ? 'إغلاق' : 'Close'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1085,11 +1093,11 @@ export default function OrderDetailsDashboard() {
         <DialogContent className="sm:max-w-[500px] rounded-lg p-0 overflow-hidden border-none shadow-2xl dark:bg-slate-900">
           <div className="premium-gradient p-6 text-white"><DialogHeader className="text-start"><DialogTitle className="text-xl font-black flex items-center gap-3"><Edit2 className="w-5 h-5 text-emerald-300" />{isRtl ? 'تحديث مواصفات الدفعة' : 'Update Specs'}</DialogTitle></DialogHeader></div>
           <form onSubmit={handleUpdateOrder} className="p-6 space-y-4 bg-white dark:bg-slate-900">
-            <div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">عنوان الطلب المميز</Label><Input value={editFormData.title} onChange={(e) => setEditFormDate({...editFormData, title: e.target.value})} className="h-11 font-bold text-xs bg-slate-50 dark:bg-slate-800 dark:text-white text-start border-slate-200 dark:border-slate-700" required /></div>
-            <div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">نوع المعوز المستهدف</Label><select value={editFormData.productId} onChange={(e) => setEditFormDate({...editFormData, productId: e.target.value})} className="w-full h-11 px-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-start dark:text-white" required><option value="">-- Select Product --</option>{products?.map(p => <option key={p.id} value={p.id}>{p.nameAr}</option>)}</select></div>
-            <div className="grid grid-cols-2 gap-4"><div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">الكمية المستهدفة</Label><Input type="number" value={editFormData.targetQty} onChange={(e) => setEditFormDate({...editFormData, targetQty: Number(e.target.value)})} className="h-11 font-bold bg-slate-50 dark:bg-slate-800 dark:text-white tabular-nums text-start border-slate-200 dark:border-slate-700" required /></div><div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">الأولوية</Label><select value={editFormData.priority} onChange={(e) => setEditFormDate({...editFormData, priority: e.target.value})} className="w-full h-11 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs font-bold text-start dark:text-white"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option></select></div></div>
-            <div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">ملاحظات إضافية</Label><Textarea value={editFormData.notes} onChange={(e) => setEditFormDate({...editFormData, notes: e.target.value})} className="min-h-[100px] text-xs font-medium bg-slate-50 dark:bg-slate-800 dark:text-slate-300 text-start border-slate-200 dark:border-slate-700" /></div>
-            <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800"><Button type="submit" disabled={isSubmitting} className="flex-1 h-12 premium-gradient text-white rounded-lg font-black">Commit Changes</Button><Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)} className="px-6 h-12 font-black text-slate-400 dark:text-slate-500 dark:border-slate-700">Cancel</Button></div>
+            <div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">{isRtl ? 'عنوان الطلب المميز' : 'BATCH TITLE'}</Label><Input value={editFormData.title} onChange={(e) => setEditFormData({...editFormData, title: e.target.value})} className="h-11 font-bold text-xs bg-slate-50 dark:bg-slate-800 dark:text-white text-start border-slate-200 dark:border-slate-700" required /></div>
+            <div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">{isRtl ? 'نوع المعوز المستهدف' : 'TARGET PRODUCT'}</Label><select value={editFormData.productId} onChange={(e) => setEditFormData({...editFormData, productId: e.target.value})} className="w-full h-11 px-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold text-start dark:text-white" required><option value="">-- {isRtl ? 'اختر المنتج' : 'Select Product'} --</option>{products?.map(p => <option key={p.id} value={p.id}>{p.nameAr}</option>)}</select></div>
+            <div className="grid grid-cols-2 gap-4"><div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">{isRtl ? 'الكمية المستهدفة' : 'TARGET QTY'}</Label><Input type="number" value={editFormData.targetQty} onChange={(e) => setEditFormData({...editFormData, targetQty: Number(e.target.value)})} className="h-11 font-bold bg-slate-50 dark:bg-slate-800 dark:text-white tabular-nums text-start border-slate-200 dark:border-slate-700" required /></div><div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">{isRtl ? 'الأولوية' : 'PRIORITY'}</Label><select value={editFormData.priority} onChange={(e) => setEditFormData({...editFormData, priority: e.target.value})} className="w-full h-11 px-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs font-bold text-start dark:text-white"><option value="low">{isRtl ? 'منخفض' : 'Low'}</option><option value="normal">{isRtl ? 'عادي' : 'Normal'}</option><option value="high">{isRtl ? 'عالي' : 'High'}</option></select></div></div>
+            <div className="space-y-1.5 text-start"><Label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase">{isRtl ? 'ملاحظات إضافية' : 'NOTES'}</Label><Textarea value={editFormData.notes} onChange={(e) => setEditFormData({...editFormData, notes: e.target.value})} className="min-h-[100px] text-xs font-medium bg-slate-50 dark:bg-slate-800 dark:text-slate-300 text-start border-slate-200 dark:border-slate-700" /></div>
+            <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800"><Button type="submit" disabled={isSubmitting} className="flex-1 h-12 premium-gradient text-white rounded-lg font-black">{isRtl ? 'حفظ التعديلات' : 'Commit Changes'}</Button><Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)} className="px-6 h-12 font-black text-slate-400 dark:text-slate-500 dark:border-slate-700">{isRtl ? 'إلغاء' : 'Cancel'}</Button></div>
           </form>
         </DialogContent>
       </Dialog>
@@ -1107,7 +1115,7 @@ function LedgerTransactionRow({ voucher, worker, systemCurrency, lang, onView }:
     'overhead_cost': { labelAr: 'تكاليف تشغيل', icon: <Receipt className="w-3.5 h-3.5" />, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/20 border-rose-100 dark:border-rose-900/30' }
   };
   
-  const config = typeMap[voucher.type] || { labelAr: 'أخرى', icon: <FileText className="w-3.5 h-3.5" />, color: 'text-slate-500 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700' };
+  const config = typeMap[voucher.type] || { labelAr: isRtl ? 'أخرى' : 'Other', icon: <FileText className="w-3.5 h-3.5" />, color: 'text-slate-500 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700' };
 
   return (
     <TableRow className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 transition-colors group">
