@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, useState, useCallback, useRef, useEffect } from 'react';
@@ -73,6 +74,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/hooks/use-toast';
 import { toPng } from 'html-to-image';
@@ -92,6 +100,7 @@ export default function OrderDetailsDashboard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [viewingVoucher, setViewingVoucher] = useState<any | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [marginPercent, setMarginPercent] = useState<string>("0");
 
   // استيراد الصلاحيات من المحرك المركزي
   const { permissions, isAdmin } = useProduction();
@@ -266,6 +275,11 @@ export default function OrderDetailsDashboard() {
   const avgCostPerPiece = useMemo(() => {
     return finalCompletedQty > 0 ? (grandTotalCost / finalCompletedQty) : 0;
   }, [grandTotalCost, finalCompletedQty]);
+
+  const proposedSellingPrice = useMemo(() => {
+    const margin = Number(marginPercent) / 100;
+    return avgCostPerPiece * (1 + margin);
+  }, [avgCostPerPiece, marginPercent]);
 
   const filteredMaterialsDetailed = useMemo(() => {
     let list: any[] = [];
@@ -584,6 +598,48 @@ export default function OrderDetailsDashboard() {
                     <SummaryStatCard label={isRtl ? 'قطع منجزة' : 'FINISHED'} value={finalCompletedQty} currency={isRtl ? 'قطعة' : 'Pcs'} icon={<CheckCircle2 className="w-4 h-4" />} color="text-blue-700 dark:text-blue-400" bgColor="bg-blue-500/10" />
                     <SummaryStatCard label={isRtl ? 'تكلفة القطعة' : 'COST/PCS'} value={avgCostPerPiece} currency={systemCurrency} icon={<Calculator className="w-4 h-4" />} color="text-rose-600 dark:text-rose-400" bgColor="bg-rose-600/5" />
                   </div>
+
+                  {/* MARGIN CALCULATOR SECTION */}
+                  <div className="mt-4 p-4 bg-emerald-50/30 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/20 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                     <div className="flex items-center gap-3">
+                        <div className="p-2 bg-emerald-600 text-white rounded-lg shadow-md">
+                           <Coins className="w-5 h-5" />
+                        </div>
+                        <div className="text-right rtl:text-right ltr:text-left">
+                           <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">{isRtl ? 'توقعات سعر البيع' : 'PROPOSED SELLING PRICE'}</p>
+                           <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">{isRtl ? 'السعر المقترح مع هامش الربح' : 'Proposed price with margin'}</h4>
+                        </div>
+                     </div>
+                     
+                     <div className="flex items-center gap-6">
+                        <div className="flex flex-col gap-1.5">
+                           <Label className="text-[9px] font-black text-slate-400 uppercase">{isRtl ? 'نسبة الهامش' : 'MARGIN %'}</Label>
+                           <Select value={marginPercent} onValueChange={setMarginPercent}>
+                              <SelectTrigger className="h-9 w-28 bg-white dark:bg-slate-900 font-bold text-xs">
+                                 <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                 <SelectItem value="0">0%</SelectItem>
+                                 <SelectItem value="5">5%</SelectItem>
+                                 <SelectItem value="10">10%</SelectItem>
+                                 <SelectItem value="15">15%</SelectItem>
+                                 <SelectItem value="25">25%</SelectItem>
+                                 <SelectItem value="30">30%</SelectItem>
+                              </SelectContent>
+                           </Select>
+                        </div>
+                        
+                        <div className="flex flex-col gap-1 text-right">
+                           <Label className="text-[9px] font-black text-emerald-600 uppercase">{isRtl ? 'سعر البيع المقترح' : 'PROPOSED PRICE'}</Label>
+                           <div className="flex items-baseline gap-1">
+                              <span className="text-2xl font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                 {proposedSellingPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </span>
+                              <span className="text-[10px] font-bold text-slate-400 uppercase">{systemCurrency}</span>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
                </div>
 
                <div className="p-8 bg-white dark:bg-slate-900 space-y-10" dir={dir}>
@@ -748,7 +804,7 @@ export default function OrderDetailsDashboard() {
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => { setWageSortBy('amount'); setWageSortOrder(wageSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                            {isRtl ? 'حسب المبلغ' : 'By Amount'}
-                           {wageSortBy === 'amount' && (wageSortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />)}
+                           {wageSortBy === 'amount' && (sortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />)}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => { setWageSortBy('qtyAccepted'); setWageSortOrder(wageSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                            {isRtl ? 'حسب الكمية' : 'By Qty'}
