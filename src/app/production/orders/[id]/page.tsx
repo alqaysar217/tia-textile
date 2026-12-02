@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useState, useCallback, useRef, useEffect } from 'react';
@@ -102,31 +101,25 @@ export default function OrderDetailsDashboard() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [marginPercent, setMarginPercent] = useState<string>("0");
 
-  // استيراد الصلاحيات من المحرك المركزي
   const { permissions, isAdmin } = useProduction();
   const canEdit = isAdmin || permissions.orders?.edit;
 
-  // States for Stage Log Filtering
   const [stageSearch, setStageSearch] = useState('');
   const [stageTypeFilter, setStageTypeFilter] = useState<'all' | 'material_issue' | 'production_receipt' | 'wage_payment' | 'material_return' | 'overhead_cost'>('all');
   const [stageSortOrder, setStageSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  // States for Materials Summary Filtering & Sorting
   const [matSearch, setMatSearch] = useState('');
   const [matSortBy, setMatSortBy] = useState<'date' | 'nameAr' | 'total' | 'workerName'>('date');
   const [matSortOrder, setMatSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  // States for Wages Summary Filtering & Sorting
   const [wageSearch, setWageSearch] = useState('');
   const [wageSortBy, setWageSortBy] = useState<'date' | 'fullName' | 'amount' | 'qtyAccepted' | 'voucherNumber'>('date');
   const [wageSortOrder, setWageSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  // States for Costs Summary Filtering & Sorting
   const [costSearch, setCostSearch] = useState('');
   const [costSortBy, setSortByState] = useState<'date' | 'description' | 'amount' | 'recipient'>('date');
   const [costSortOrder, setCostSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  // Fetch Global Settings for Currency
   const settingsRef = useMemo(() => !db ? null : doc(db, 'settings', 'global'), [db]);
   const { data: savedSettings } = useDoc<any>(settingsRef);
   const systemCurrency = savedSettings?.baseCurrency || 'YER';
@@ -149,7 +142,6 @@ export default function OrderDetailsDashboard() {
     'other': { label: isRtl ? 'أخرى' : 'Other', icon: <Receipt className="w-3.5 h-3.5" /> },
   };
 
-  // Smart Horizontal Scroll with Mouse Wheel
   useEffect(() => {
     const el = tabsContainerRef.current;
     if (el) {
@@ -255,7 +247,6 @@ export default function OrderDetailsDashboard() {
 
   const grandTotalCost = totalMaterialsCost + totalWagesCost + totalOtherCosts;
 
-  // Identify Final Stage reliably
   const finalStage = useMemo(() => {
      if (!departments || departments.length === 0) return null;
      return [...departments].sort((a, b) => (a.code || '').localeCompare(b.code || '')).pop();
@@ -599,7 +590,6 @@ export default function OrderDetailsDashboard() {
                     <SummaryStatCard label={isRtl ? 'تكلفة القطعة' : 'COST/PCS'} value={avgCostPerPiece} currency={systemCurrency} icon={<Calculator className="w-4 h-4" />} color="text-rose-600 dark:text-rose-400" bgColor="bg-rose-600/5" />
                   </div>
 
-                  {/* MARGIN CALCULATOR SECTION */}
                   <div className="mt-4 p-4 bg-emerald-50/30 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900/20 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
                      <div className="flex items-center gap-3">
                         <div className="p-2 bg-emerald-600 text-white rounded-lg shadow-md">
@@ -718,7 +708,7 @@ export default function OrderDetailsDashboard() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align={isRtl ? 'start' : 'end'} className="w-64 rounded-xl shadow-xl border-slate-200 dark:border-slate-800 dark:bg-slate-900">
-                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">CHRONOLOGY</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">{isRtl ? 'التسلسل الزمني' : 'CHRONOLOGY'}</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => { setMatSortBy('date'); setMatSortOrder(matSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                            {isRtl ? 'ترتيب حسب التاريخ' : 'Sort by Date'}
                            {matSortBy === 'date' && (matSortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />)}
@@ -737,12 +727,12 @@ export default function OrderDetailsDashboard() {
                   <Table className="text-right border-separate border-spacing-0">
                     <TableHeader className="bg-slate-50 dark:bg-slate-800 sticky top-0 z-10 shadow-sm">
                       <TableRow>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>DATE</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>REF #</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>PERSONNEL</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>MATERIAL</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>QTY</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>TOTAL</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'التاريخ' : 'DATE'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'المرجع' : 'REF #'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'الموظف' : 'PERSONNEL'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'المادة' : 'MATERIAL'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'الكمية' : 'QTY'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'الإجمالي' : 'TOTAL'}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -797,7 +787,7 @@ export default function OrderDetailsDashboard() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align={isRtl ? 'start' : 'end'} className="w-64 rounded-xl shadow-xl border-slate-200 dark:border-slate-800 dark:bg-slate-900">
-                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">SORTING</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">{isRtl ? 'ترتيب' : 'SORTING'}</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => { setWageSortBy('date'); setWageSortOrder(wageSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                            {isRtl ? 'حسب التاريخ' : 'By Date'}
                            {wageSortBy === 'date' && (wageSortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />)}
@@ -820,12 +810,12 @@ export default function OrderDetailsDashboard() {
                   <Table className="text-right border-separate border-spacing-0">
                     <TableHeader className="bg-slate-50 dark:bg-slate-800 sticky top-0 z-10 shadow-sm">
                       <TableRow>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>DATE</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>REF #</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>PERSONNEL</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase text-center", isRtl ? 'text-right' : 'text-left')}>QTY</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase text-center", isRtl ? 'text-right' : 'text-left')}>RATE</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>TOTAL</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'التاريخ' : 'DATE'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'المرجع' : 'REF #'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'الموظف' : 'PERSONNEL'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase text-center", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'الكمية' : 'QTY'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase text-center", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'الأجر' : 'RATE'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'الإجمالي' : 'TOTAL'}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -834,7 +824,7 @@ export default function OrderDetailsDashboard() {
                            <TableCell className={cn("px-6 py-4 text-[10px] font-bold text-slate-400 dark:text-slate-500 tabular-nums", isRtl ? 'text-right' : 'text-left')}>{v.date}</TableCell>
                            <TableCell className={cn("px-6 py-4 text-[10px] font-black text-slate-900 dark:text-slate-100 tabular-nums", isRtl ? 'text-right' : 'text-left')}>{v.voucherNumber}</TableCell>
                            <TableCell className={cn("px-6 py-4 font-bold text-slate-900 dark:text-slate-300 text-xs", isRtl ? 'text-right' : 'text-left')}>{v.fullName}</TableCell>
-                           <TableCell className={cn("px-6 py-4 font-black text-emerald-700 dark:text-emerald-400 tabular-nums text-center", isRtl ? 'text-right' : 'text-left')}>{v.qtyAccepted} <span className="text-[8px] opacity-60">Pcs</span></TableCell>
+                           <TableCell className={cn("px-6 py-4 font-black text-emerald-700 dark:text-emerald-400 tabular-nums text-center", isRtl ? 'text-right' : 'text-left')}>{v.qtyAccepted} <span className="text-[8px] opacity-60">{isRtl ? 'قطعة' : 'Pcs'}</span></TableCell>
                            <TableCell className={cn("px-6 py-4 font-bold text-slate-500 dark:text-slate-400 tabular-nums text-center", isRtl ? 'text-right' : 'text-left')}>{v.wageRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                            <TableCell className={cn("px-6 py-4 font-black text-purple-700 dark:text-purple-400 tabular-nums", isRtl ? 'text-right' : 'text-left')}>{v.wageAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-[8px] opacity-60 uppercase">{v.currency || systemCurrency}</span></TableCell>
                         </TableRow>
@@ -880,7 +870,7 @@ export default function OrderDetailsDashboard() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align={isRtl ? 'start' : 'end'} className="w-64 rounded-xl shadow-xl border-slate-200 dark:border-slate-800 dark:bg-slate-900">
-                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">SORTING</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">{isRtl ? 'ترتيب' : 'SORTING'}</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => { setSortByState('date'); setCostSortOrder(costSortOrder === 'asc' ? 'desc' : 'asc'); }} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                            {isRtl ? 'حسب التاريخ' : 'By Date'}
                            {costSortBy === 'date' && (costSortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />)}
@@ -899,12 +889,12 @@ export default function OrderDetailsDashboard() {
                   <Table className="text-right border-separate border-spacing-0">
                     <TableHeader className="bg-slate-50 dark:bg-slate-800 sticky top-0 z-10 shadow-sm">
                       <TableRow>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>DATE</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>REF #</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>TYPE</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>RECIPIENT / COMPANY</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>DESCRIPTION</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>COST</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'التاريخ' : 'DATE'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'المرجع' : 'REF #'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'النوع' : 'TYPE'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'المستفيد' : 'RECIPIENT / COMPANY'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'البيان' : 'DESCRIPTION'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'التكلفة' : 'COST'}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -962,13 +952,13 @@ export default function OrderDetailsDashboard() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align={isRtl ? 'start' : 'end'} className="w-64 rounded-xl shadow-xl border-slate-200 dark:border-slate-800 dark:bg-slate-900">
-                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">CHRONOLOGY</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">{isRtl ? 'التسلسل الزمني' : 'CHRONOLOGY'}</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => setStageSortOrder(stageSortOrder === 'asc' ? 'desc' : 'asc')} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">
                           {isRtl ? 'ترتيب حسب التاريخ' : 'Sort by Date'}
                           {stageSortOrder === 'asc' ? <SortAsc className="w-3.5 h-3.5 text-emerald-600" /> : <SortDesc className="w-3.5 h-3.5 text-emerald-600" />}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="dark:bg-slate-800" />
-                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">VOUCHER TYPE</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">{isRtl ? 'نوع السند' : 'VOUCHER TYPE'}</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => setStageTypeFilter('all')} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">{isRtl ? 'الكل' : 'All'}{stageTypeFilter === 'all' && <Check className="w-3.5 h-3.5 text-emerald-600" />}</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setStageTypeFilter('material_issue')} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">{isRtl ? 'صرف المواد' : 'Material Issue'}{stageTypeFilter === 'material_issue' && <Check className="w-3.5 h-3.5 text-emerald-600" />}</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setStageTypeFilter('production_receipt')} className="text-xs font-bold flex justify-between cursor-pointer py-2.5 dark:text-slate-300">{isRtl ? 'استلام الانتاج' : 'Receipt'}{stageTypeFilter === 'production_receipt' && <Check className="w-3.5 h-3.5 text-emerald-600" />}</DropdownMenuItem>
@@ -983,11 +973,11 @@ export default function OrderDetailsDashboard() {
                   <Table className="text-right border-separate border-spacing-0">
                     <TableHeader className="bg-slate-100 dark:bg-slate-800 sticky top-0 z-10 shadow-sm">
                       <TableRow>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>DATE</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>REF #</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>ACTIVITY</TableHead>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>PERSONNEL</TableHead>
-                        <TableHead className="px-6 py-4 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase text-center border-b border-slate-200 dark:border-slate-700">IMPACT</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>{isRtl ? 'التاريخ' : 'DATE'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>{isRtl ? 'المرجع' : 'REF #'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>{isRtl ? 'النشاط' : 'ACTIVITY'}</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-slate-700", isRtl ? "text-right" : "text-left")}>{isRtl ? 'الموظف' : 'PERSONNEL'}</TableHead>
+                        <TableHead className="px-6 py-4 font-black text-[10px] text-slate-500 dark:text-slate-400 uppercase text-center border-b border-slate-200 dark:border-slate-700">{isRtl ? 'التأثير' : 'IMPACT'}</TableHead>
                         <TableHead className="px-6 py-4 w-16 border-b border-slate-200 dark:border-slate-700"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -1030,10 +1020,10 @@ export default function OrderDetailsDashboard() {
                   <Table className="text-right border-separate border-spacing-0">
                     <TableHeader className="bg-slate-50 dark:bg-slate-800 sticky top-0 z-10 shadow-sm">
                       <TableRow>
-                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400", isRtl ? 'text-right' : 'text-left')}>WORK CENTER</TableHead>
-                        <TableHead className="px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 text-center">COMPLETED</TableHead>
-                        <TableHead className="px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 text-center">WAGE COST</TableHead>
-                        <TableHead className="px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 text-center">PROGRESS</TableHead>
+                        <TableHead className={cn("px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400", isRtl ? 'text-right' : 'text-left')}>{isRtl ? 'قسم الإنتاج' : 'WORK CENTER'}</TableHead>
+                        <TableHead className="px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 text-center">{isRtl ? 'المنجز' : 'COMPLETED'}</TableHead>
+                        <TableHead className="px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 text-center">{isRtl ? 'تكلفة الأجور' : 'WAGE COST'}</TableHead>
+                        <TableHead className="px-6 py-3 font-black text-[10px] text-slate-500 dark:text-slate-400 text-center">{isRtl ? 'التقدم' : 'PROGRESS'}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1061,12 +1051,10 @@ export default function OrderDetailsDashboard() {
         </div>
       </div>
 
-      {/* VOUCHER PRINT VIEW DIALOG - FORCED LIGHT MODE */}
       <Dialog open={!!viewingVoucher} onOpenChange={(open) => !open && setViewingVoucher(null)}>
         <DialogContent className="sm:max-w-[850px] p-0 overflow-hidden border-none bg-white shadow-2xl">
           <DialogHeader className="sr-only"><DialogTitle>معاينة السند الرسمي</DialogTitle></DialogHeader>
           <ScrollArea className="max-h-[85vh]">
-            {/* The 'light' class and explicit white bg ensure this stays light for printing/saving */}
             <div className="p-12 bg-white text-slate-900 relative z-0 light" id="printable-voucher">
               {viewingVoucher && (
                 <VoucherTemplate 
@@ -1093,7 +1081,6 @@ export default function OrderDetailsDashboard() {
         </DialogContent>
       </Dialog>
 
-      {/* EDIT MODAL */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent className="sm:max-w-[500px] rounded-lg p-0 overflow-hidden border-none shadow-2xl dark:bg-slate-900">
           <div className="premium-gradient p-6 text-white"><DialogHeader className="text-start"><DialogTitle className="text-xl font-black flex items-center gap-3"><Edit2 className="w-5 h-5 text-emerald-300" />{isRtl ? 'تحديث مواصفات الدفعة' : 'Update Specs'}</DialogTitle></DialogHeader></div>
@@ -1165,7 +1152,7 @@ function LedgerTransactionRow({ voucher, worker, systemCurrency, lang, onView }:
                : (voucher.totalAmount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
            </span>
            <span className="text-[8px] font-black text-slate-300 dark:text-slate-600 uppercase tracking-widest">
-             {voucher.type === 'production_receipt' ? 'Pcs' : (voucher.currency || systemCurrency)}
+             {voucher.type === 'production_receipt' ? (isRtl ? 'قطعة' : 'Pcs') : (voucher.currency || systemCurrency)}
            </span>
         </div>
       </TableCell>
