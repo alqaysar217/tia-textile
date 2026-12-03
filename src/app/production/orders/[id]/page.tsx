@@ -45,7 +45,8 @@ import {
   Zap,
   Briefcase,
   Truck,
-  Calculator
+  Calculator,
+  Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/components/LanguageProvider';
@@ -139,6 +140,7 @@ export default function OrderDetailsDashboard() {
     'photography': { label: isRtl ? 'تصوير' : 'Photography', icon: <Tag className="w-3.5 h-3.5" /> },
     'training': { label: isRtl ? 'تدريب' : 'Training', icon: <ShieldCheck className="w-3.5 h-3.5" /> },
     'services': { label: isRtl ? 'خدمات' : 'Services', icon: <Briefcase className="w-3.5 h-3.5" /> },
+    'incentives': { label: isRtl ? 'حوافز' : 'Incentives', icon: <Award className="w-3.5 h-3.5" /> },
     'other': { label: isRtl ? 'أخرى' : 'Other', icon: <Receipt className="w-3.5 h-3.5" /> },
   };
 
@@ -910,7 +912,7 @@ export default function OrderDetailsDashboard() {
                         <TableRow key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800">
                            <TableCell className={cn("px-6 py-4 text-[10px] font-bold text-slate-500 dark:text-slate-500 tabular-nums", isRtl ? 'text-right' : 'text-left')}>{v.date}</TableCell>
                            <TableCell className={cn("px-6 py-4 text-[10px] font-black text-slate-900 dark:text-slate-100 tabular-nums", isRtl ? 'text-right' : 'text-left')}>{v.voucherNumber}</TableCell>
-                           <TableCell className={cn("px-6 py-4", isRtl ? 'text-right' : 'text-left')}>
+                           <TableCell className={cn("px-6 py-4", isRtl ? "text-right" : "text-left")}>
                               <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded text-[9px] font-black uppercase bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-400">
                                 {costCategories[v.category]?.icon || <Receipt className="w-3 h-3" />}
                                 {costCategories[v.category]?.label || v.category}

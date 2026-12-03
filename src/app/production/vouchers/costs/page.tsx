@@ -38,7 +38,8 @@ import {
   Coins,
   RefreshCcw,
   UserCheck,
-  CalendarDays
+  CalendarDays,
+  Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -187,6 +188,7 @@ export default function OverheadCostsPage() {
     { value: 'photography', labelAr: 'تصوير', labelEn: 'Photography', icon: <Tag className="w-3.5 h-3.5" /> },
     { value: 'training', labelAr: 'تدريب', labelEn: 'Training', icon: <ShieldCheck className="w-3.5 h-3.5" /> },
     { value: 'services', labelAr: 'خدمات', labelEn: 'Services', icon: <Briefcase className="w-3.5 h-3.5" /> },
+    { value: 'incentives', labelAr: 'حوافز', labelEn: 'Incentives', icon: <Award className="w-3.5 h-3.5" /> },
     { value: 'other', labelAr: 'أخرى', labelEn: 'Other', icon: <Receipt className="w-3.5 h-3.5" /> },
   ];
 
@@ -619,7 +621,7 @@ export default function OverheadCostsPage() {
                 {isSubmitting ? <Loader2 className="animate-spin me-2" /> : <Save className="w-4 h-4 me-2" />}
                 {isRtl ? 'ترحيل سند المصروف' : 'Post Expenditure'}
               </Button>
-              <Button type="button" variant="outline" onClick={resetDialog} className="px-6 h-12 font-black text-slate-400 dark:text-slate-500 rounded-lg border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">{isRtl ? 'إلغاء' : 'Cancel'}</Button>
+              <Button type="button" variant="outline" onClick={resetDialog} className="px-6 h-12 font-black text-slate-400 dark:text-slate-500 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">{isRtl ? 'إلغاء' : 'Cancel'}</Button>
             </div>
           </form>
         </DialogContent>

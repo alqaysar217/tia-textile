@@ -50,6 +50,7 @@ export function VoucherTemplate({
     'photography': 'تصوير',
     'training': 'تدريب',
     'services': 'خدمات',
+    'incentives': 'حوافز',
     'other': 'أخرى'
   };
 
